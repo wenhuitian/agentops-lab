@@ -20,14 +20,17 @@ class SystemService:
             "project": "AgentOps Lab",
             "service": self.settings.service_name,
             "version": self.settings.app_version,
-            "stage": "day-3-persistence-auth",
-            "data_boundary": "local-persistence-only",
+            "stage": "day-4-model-sse",
+            "data_boundary": "local-persistence-and-mock-model",
             "capabilities": [
                 "health",
                 "readiness",
                 "metadata",
                 "project-access",
                 "run-access",
+                "model-provider-contract",
+                "structured-diagnosis",
+                "sse-diagnosis-stream",
             ],
         }
 
@@ -59,7 +62,7 @@ class SystemService:
             "model_provider": {
                 "status": "skipped",
                 "required": self.settings.readiness_require_external,
-                "message": "尚未接入模型 Provider",
+                "message": "MockProvider 已加载；真实模型 Provider 尚未做线上验证",
             },
         }
         ready = all(

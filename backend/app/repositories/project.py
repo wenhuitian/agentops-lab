@@ -33,3 +33,8 @@ class ProjectRepository:
     def list_runs(self, session: Session, project_id: int) -> list[Run]:
         statement = select(Run).where(Run.project_id == project_id).order_by(Run.id)
         return list(session.scalars(statement))
+
+
+    def get_run(self, session: Session, project_id: int, run_id: int) -> Run | None:
+        statement = select(Run).where(Run.project_id == project_id, Run.id == run_id)
+        return session.scalar(statement)

@@ -22,3 +22,12 @@ Day 3 persistence/auth additions:
 - `/api/v1/projects` and `/api/v1/projects/{project_id}/runs`：authenticated project/run reads.
 
 Local SQLite is only a development adapter. PostgreSQL behavior, JWT/OIDC, and production deployment are not claimed as verified in Day 3.
+
+
+Day 4 model/SSE additions:
+
+- `backend/app/llm/`：ModelProvider、MockProvider、OpenAI-compatible adapter、Prompt Registry 和结构化输出；
+- `backend/app/services/diagnosis.py`：项目授权后的只读诊断服务；
+- `POST /api/v1/projects/{project_id}/diagnosis/stream`：SSE 诊断事件流。
+
+Day 4 默认使用 MockProvider。OpenAI-compatible HTTP adapter 仅完成接口契约，未声称真实模型或线上服务已验证。

@@ -277,6 +277,16 @@ A：用 MockProvider 验证契约和状态图；保留 HTTPProvider 接口，并
 
 ---
 
+### Day 4 实际记录
+
+- 日期：2026-12-21
+- 实际完成：ModelProvider、MockProvider、OpenAI-compatible HTTP 适配器、Prompt Registry、`diagnosis.v1` Pydantic 结构化输出、拒答规则、项目授权后的 SSE 诊断接口
+- 验收结果：Ruff `All checks passed!`；pytest `14 passed, 1 warning`；Day 1 acceptance `PASS`；本机 HTTP/SSE 验证 200/200/401 和 `start -> model.output -> result -> done`
+- 边界：MockProvider 已本地运行；HTTP Provider 未做真实 API 调用；没有真实模型质量、线上延迟、Token 成本或生产 SSE 结论
+- 明日准备：把 Day 4 的单次诊断调用接入 LangGraph 状态图、checkpoint、执行预算和恢复
+
+---
+
 ## Day 5：LangGraph、状态、检查点和恢复
 
 ### 今天要回答的问题

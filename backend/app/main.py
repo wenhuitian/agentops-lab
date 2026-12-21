@@ -12,9 +12,12 @@ from backend.app.errors import (
     unexpected_error_handler,
     validation_error_handler,
 )
+from backend.app.llm.prompts import PromptRegistry
+from backend.app.llm.provider import create_model_provider
 from backend.app.logging_config import configure_logging
 from backend.app.middleware import RequestIdMiddleware
 from backend.app.repositories.system import SystemRepository
+from backend.app.services.diagnosis import DiagnosisService
 from backend.app.services.system import SystemService
 
 
@@ -30,6 +33,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = resolved_settings
     app.state.engine = create_engine_from_settings(resolved_settings)
     app.state.session_factory = create_session_factory(app.state.engine)
+    app.state.model_provider = create_model_provider(resolved_settings)
+    app.state.prompt_registry = PromptRegistry()
+    app.state.diagnosis_service = DiagnosisService(
+        provider=app.state.model_provider,
+        prompt_registry=app.state.prompt_registry,
+    )
     app.state.system_service = SystemService(
         settings=resolved_settings,
         repository=SystemRepository(),

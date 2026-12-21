@@ -25,15 +25,17 @@ def test_ready_reports_required_local_checks() -> None:
     assert response.headers["X-Request-ID"] == "day2-test-001"
 
 
-def test_meta_exposes_day3_boundary() -> None:
+def test_meta_exposes_day4_boundary() -> None:
     response = client.get("/api/v1/meta")
     assert response.status_code == 200
     body = response.json()
-    assert body["stage"] == "day-3-persistence-auth"
-    assert body["data_boundary"] == "local-persistence-only"
+    assert body["stage"] == "day-4-model-sse"
+    assert body["data_boundary"] == "local-persistence-and-mock-model"
     assert "metadata" in body["capabilities"]
     assert "project-access" in body["capabilities"]
     assert "run-access" in body["capabilities"]
+    assert "structured-diagnosis" in body["capabilities"]
+    assert "sse-diagnosis-stream" in body["capabilities"]
 
 
 def test_unknown_route_uses_unified_error_shape() -> None:

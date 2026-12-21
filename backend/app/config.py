@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     model_base_url: str | None = Field(default=None, alias="MODEL_BASE_URL")
     model_api_key: str | None = Field(default=None, alias="MODEL_API_KEY")
     model_name: str | None = Field(default=None, alias="MODEL_NAME")
+    model_provider: str = Field(default="mock", alias="MODEL_PROVIDER")
+    model_timeout_seconds: float = Field(default=30.0, alias="MODEL_TIMEOUT_SECONDS")
     redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
     qdrant_url: str = Field(default="http://localhost:6333", alias="QDRANT_URL")
     database_url: str = Field(default="sqlite:///./data/agentops.db", alias="DATABASE_URL")
