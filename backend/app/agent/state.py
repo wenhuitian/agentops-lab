@@ -37,3 +37,8 @@ class DiagnosisState(TypedDict, total=False):
 
     visited_nodes: dict[str, int]
     trace: list[dict[str, object]]
+    allowed_tools: list[str]
+    pending_tools: list[dict[str, object]]
+    current_tool: str | None
+    tool_calls: list[dict[str, object]]
+    tool_results: list[dict[str, object]]

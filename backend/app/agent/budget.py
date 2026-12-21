@@ -27,7 +27,7 @@ def check_budget(state: DiagnosisState, node: str) -> BudgetDecision:
         return BudgetDecision(False, "TIME_BUDGET_EXCEEDED", "超过 Agent 时间预算")
 
     visits = state.get("visited_nodes", {})
-    if visits.get(node, 0) >= 1:
+    if node != "tool_call" and visits.get(node, 0) >= 1:
         return BudgetDecision(False, "LOOP_DETECTED", f"检测到节点重复执行: {node}")
 
     return BudgetDecision(True)

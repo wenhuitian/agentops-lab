@@ -8,11 +8,13 @@ from sqlalchemy.orm import Session
 
 from backend.app.auth import Principal, get_current_principal
 from backend.app.db.session import get_db_session
-from backend.app.schemas.diagnosis import DiagnosisRequest
+from backend.app.errors import AppError
+from backend.app.schemas.diagnosis import DiagnosisRequest, ToolExecuteRequest
 from backend.app.schemas.project import ProjectResponse, RunResponse
 from backend.app.schemas.system import HealthResponse, MetaResponse, ReadinessResponse
 from backend.app.services.project import ProjectService
 from backend.app.services.system import SystemService
+from backend.app.tools.errors import ToolExecutionError
 
 router = APIRouter()
 
@@ -91,6 +93,34 @@ def list_project_runs(
 
 def _sse(event: str, data: dict[str, object]) -> str:
     return f"event: {event}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
+
+
+@router.post("/api/v1/projects/{project_id}/runs/{run_id}/tools/execute", tags=["tools"])
+def execute_tool(
+    project_id: int,
+    run_id: int,
+    payload: ToolExecuteRequest,
+    request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> dict[str, object]:
+    service = get_diagnosis_service(request)
+    service.ensure_run_access(session, project_id, run_id, principal)
+    try:
+        result = request.app.state.tool_gateway.execute(
+            payload.tool,
+            payload.arguments,
+            principal_subject=principal.subject,
+            project_id=project_id,
+            run_id=run_id,
+            allowed_project_id=project_id,
+            allowed_run_id=run_id,
+            granted_scopes={"run:read", "trial:read", "logs:read"},
+            trace_id=payload.trace_id or request.state.request_id,
+        )
+    except ToolExecutionError as exc:
+        raise AppError(exc.code, exc.message, status_code=400, details=exc.details) from exc
+    return result.model_dump()
 
 
 @router.post(

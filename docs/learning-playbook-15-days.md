@@ -372,6 +372,21 @@ A：入口先做项目/Run 授权；checkpoint 状态保存资源身份；恢复
 2. MockProvider 让离线测试稳定可复现，HttpProvider 验证真实系统契约；上层 Agent 不应绑定某个数据源实现。
 3. 每次调用记录 trace_id、tool_name、版本、脱敏参数、授权结果、开始/结束时间、结果摘要和错误分类。
 
+### 实际完成记录
+
+- [x] 已实现 `ToolRegistry`、`ToolGateway`、`MockRunDataProvider` 和 `HttpRunDataProvider`；
+- [x] 已接入 `get_run/get_trial/get_logs/compare_runs` 四个只读工具；
+- [x] 已实现 allowlist、Pydantic `extra=forbid` 参数校验、project/Run 资源授权、超时和稳定错误码；
+- [x] 已把工具调用接入 LangGraph 的 `select_tools -> tool_call`，结果带 Evidence 并进入 Trace/SSE；
+- [x] 已新增工具 API、越权/错误参数/Provider 故障/超时/HTTP 契约测试。
+
+### 验收记录
+
+```text
+Ruff: All checks passed!
+Pytest: 34 passed, 1 warning
+```
+
 ### 理论学习
 
 - Function Calling 的 Schema 契约。

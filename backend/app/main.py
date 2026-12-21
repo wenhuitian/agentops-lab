@@ -20,6 +20,8 @@ from backend.app.middleware import RequestIdMiddleware
 from backend.app.repositories.system import SystemRepository
 from backend.app.services.diagnosis import DiagnosisService
 from backend.app.services.system import SystemService
+from backend.app.tools.gateway import ToolGateway
+from backend.app.tools.mock_provider import MockRunDataProvider
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -36,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = create_session_factory(app.state.engine)
     app.state.model_provider = create_model_provider(resolved_settings)
     app.state.prompt_registry = PromptRegistry()
+    app.state.tool_gateway = ToolGateway(MockRunDataProvider())
     app.state.diagnosis_service = DiagnosisService(
         provider=app.state.model_provider,
         prompt_registry=app.state.prompt_registry,
@@ -43,6 +46,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.diagnosis_graph_service = DiagnosisGraphService(
         provider=app.state.model_provider,
         prompt_registry=app.state.prompt_registry,
+        tool_gateway=app.state.tool_gateway,
     )
     app.state.system_service = SystemService(
         settings=resolved_settings,

@@ -9,16 +9,18 @@ from backend.app.agent.graph import build_diagnosis_graph
 from backend.app.agent.state import DiagnosisState
 from backend.app.llm.prompts import PromptRegistry
 from backend.app.llm.provider import ModelProvider
+from backend.app.tools.gateway import ToolGateway
 
 
 class DiagnosisGraphService:
     """Runs the Day 5 graph and exposes checkpoint-aware execution helpers."""
 
-    def __init__(self, provider: ModelProvider, prompt_registry: PromptRegistry | None = None) -> None:
+    def __init__(self, provider: ModelProvider, prompt_registry: PromptRegistry | None = None, tool_gateway: ToolGateway | None = None) -> None:
         self.provider = provider
         self.prompt_registry = prompt_registry or PromptRegistry()
+        self.tool_gateway = tool_gateway
         self.checkpoints = InMemoryCheckpointStore()
-        self.graph = build_diagnosis_graph(provider, self.prompt_registry, self.checkpoints.saver)
+        self.graph = build_diagnosis_graph(provider, self.prompt_registry, self.checkpoints.saver, tool_gateway=tool_gateway)
 
     def checkpoint(self, thread_id: str) -> Any:
         return self.checkpoints.read(self.graph, thread_id)
@@ -32,7 +34,7 @@ class DiagnosisGraphService:
         prompt_version: str,
         principal_subject: str,
         thread_id: str,
-        max_steps: int = 6,
+        max_steps: int = 10,
         token_budget: int = 4000,
         timeout_seconds: float = 30.0,
     ) -> DiagnosisState:
@@ -68,6 +70,11 @@ class DiagnosisGraphService:
             "thread_id": thread_id,
             "visited_nodes": {},
             "trace": [],
+            "allowed_tools": [],
+            "pending_tools": [],
+            "current_tool": None,
+            "tool_calls": [],
+            "tool_results": [],
         }
         self.graph.invoke(initial, config)
         snapshot = self.graph.get_state(config)
@@ -96,6 +103,11 @@ class DiagnosisGraphService:
             "thread_id": thread_id,
             "visited_nodes": {},
             "trace": [],
+            "allowed_tools": [],
+            "pending_tools": [],
+            "current_tool": None,
+            "tool_calls": [],
+            "tool_results": [],
             "deadline_at": time.time() + float(kwargs.get("timeout_seconds", 30.0)),
         }
         yield from self.graph.stream(initial, config, stream_mode="updates")

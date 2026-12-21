@@ -42,3 +42,12 @@ Day 5 agent runtime additions:
 - `backend/app/agent/service.py`：thread_id 运行、checkpoint 读取和资源范围校验。
 
 Day 5 使用 `langgraph==0.6.11`。MemorySaver 只证明本地进程内恢复契约，不等于生产持久化；生产 checkpoint、真实模型、生产并发和 SLO 尚未验证。
+
+
+Day 6 tool gateway additions:
+
+- `backend/app/tools/`：Tool Schema、Registry、只读 Gateway、Mock/HTTP Provider、Evidence 和审计脱敏；
+- `backend/app/agent/graph.py`：`select_tools -> tool_call` 有界工具调用阶段；
+- `POST /api/v1/projects/{project_id}/runs/{run_id}/tools/execute`：受认证和 Run 授权保护的工具契约接口。
+
+Day 6 仅验证本地 Mock 和 HTTP JSON 契约，不代表真实 Benchflow/线上数据已经接入。第一版工具全部只读；工具执行必须经过 allowlist、Pydantic 参数校验和 project/Run 资源范围校验。
