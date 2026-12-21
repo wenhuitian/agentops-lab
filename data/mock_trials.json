@@ -1,0 +1,26 @@
+[
+  {
+    "trial_id": "trial_001",
+    "run_id": "run_001",
+    "task_id": "task_001",
+    "status": "failed",
+    "score": 0.0,
+    "error_type": "model_timeout"
+  },
+  {
+    "trial_id": "trial_002",
+    "run_id": "run_001",
+    "task_id": "task_002",
+    "status": "failed",
+    "score": 0.2,
+    "error_type": "model_timeout"
+  },
+  {
+    "trial_id": "trial_003",
+    "run_id": "run_002",
+    "task_id": "task_001",
+    "status": "success",
+    "score": 0.9,
+    "error_type": null
+  }
+]

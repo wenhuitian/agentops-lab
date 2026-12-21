@@ -1,0 +1,26 @@
+[
+  {
+    "run_id": "run_001",
+    "timestamp": "2026-12-21T09:00:08Z",
+    "level": "ERROR",
+    "component": "model_gateway",
+    "message": "request timeout after 8000ms",
+    "request_id": "req_001"
+  },
+  {
+    "run_id": "run_001",
+    "timestamp": "2026-12-21T09:00:09Z",
+    "level": "WARN",
+    "component": "retry_handler",
+    "message": "retry exhausted after 3 attempts",
+    "request_id": "req_001"
+  },
+  {
+    "run_id": "run_003",
+    "timestamp": "2026-12-21T10:00:02Z",
+    "level": "ERROR",
+    "component": "model_gateway",
+    "message": "upstream returned HTTP 429",
+    "request_id": "req_003"
+  }
+]

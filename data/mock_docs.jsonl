@@ -1,0 +1,3 @@
+{"doc_id": "doc_timeout", "title": "模型请求超时排查", "content": "模型网关超时应检查上游延迟、超时配置、重试次数和备用模型降级策略。", "tags": ["timeout", "model_gateway"]}
+{"doc_id": "doc_rate_limit", "title": "模型限流排查", "content": "HTTP 429 通常表示上游限流，应检查请求速率、并发、配额和退避策略。", "tags": ["rate_limit", "429"]}
+{"doc_id": "doc_evidence", "title": "诊断输出规则", "content": "诊断结论必须引用可追踪的 Run、日志或评测文档证据；证据不足时应明确拒答。", "tags": ["safety", "evidence"]}

@@ -1,0 +1,18 @@
+stages:
+  - lint
+  - test
+
+image: python:3.12-slim
+
+before_script:
+  - pip install -e '.[dev]'
+
+lint:
+  stage: lint
+  script:
+    - ruff check backend scripts
+
+test:
+  stage: test
+  script:
+    - pytest -q
