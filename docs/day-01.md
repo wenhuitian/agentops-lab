@@ -154,7 +154,10 @@ FDE（Forward Deployed Engineer）的工作闭环是：
 - [ ] `data/evaluation_cases.jsonl`：至少 10 条初始用例
 - [ ] `data/mock_runs.json`、`mock_trials.json`、`mock_logs.json`：覆盖五类样例
 - [ ] 风险清单和验收 checklist
-- [ ] 网站项目日志草稿
+- [x] 网站项目日志草稿
+- [x] `docs/data-contracts.md`：最小数据契约
+- [x] `docs/day-01-acceptance.md`：可执行验收手册
+- [x] `scripts/verify_day1.py`：Day 1 自动验收脚本
 
 ## 七、验收标准
 
@@ -175,7 +178,8 @@ FDE（Forward Deployed Engineer）的工作闭环是：
 
 - [ ] `git diff --check` 通过。
 - [ ] 项目中没有 Token、密码、内部日志或真实敏感数据。
-- [ ] 后续 Day 2 可以直接基于契约开始写 API，而不是重新猜需求。
+- [x] 后续 Day 2 可以直接基于契约开始写 API，而不是重新猜需求。
+- [x] `python3 scripts/verify_day1.py` 和 `git diff --check` 作为可重复验收入口。
 
 ## 八、面试知识点清单
 

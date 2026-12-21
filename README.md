@@ -49,7 +49,7 @@ AgentOps Lab 面向大模型评测运行场景：以评测团队作为模拟客�
 
 ## 学习与面试手册
 
-每天的理论问题、标准答案、实践问题、面试问答、评测说明和实际记录统一维护在 [`docs/learning-playbook-15-days.md`](docs/learning-playbook-15-days.md)。Day 1 的完成度审计见 [`docs/day-01-status.md`](docs/day-01-status.md)。
+每天的理论问题、标准答案、实践问题、面试问答、评测说明和实际记录统一维护在 [`docs/learning-playbook-15-days.md`](docs/learning-playbook-15-days.md)。Day 1 的完成度审计见 [`docs/day-01-status.md`](docs/day-01-status.md)，验收步骤见 [`docs/day-01-acceptance.md`](docs/day-01-acceptance.md)。
 
 ## 目录
 

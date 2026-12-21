@@ -129,7 +129,27 @@ A：不能把离线结果写成线上效果。可以用标注回放、故障注�
 
 ### Day 1 实际验收口径
 
-当前设计交付物已经具备：项目计划、架构、评测计划、风险登记、12 条初始回放用例和三类主要故障 Mock 数据。当前后端仍只有 `/health` 和 `/api/v1/meta`，因此**设计阶段基本完成，但 Agent 功能实现尚未完成**。
+当前设计交付物已经具备：项目计划、架构、数据契约、评测计划、风险登记、13 条初始回放用例、Mock Run/Trial/Log/Docs 数据和可执行验收脚本。当前后端仍只有 `/health` 和 `/api/v1/meta`，因此**设计阶段基本完成，但 Agent 功能实现尚未完成**。
+
+验收入口：[`docs/day-01-acceptance.md`](day-01-acceptance.md)。一键命令：
+
+```bash
+python3 scripts/verify_day1.py
+```
+
+Day 1 的实际完成记录：
+
+### 实际记录
+
+- 日期：2026-12-21
+- 实际用时：以本次真实投入时间为准，未虚构工时
+- 今日完成文件/代码：`docs/data-contracts.md`、`docs/day-01-acceptance.md`、`scripts/verify_day1.py`；补充 `data/evaluation_cases.jsonl` 的证据字段和场景标签
+- 验收命令和真实输出：`python3 scripts/verify_day1.py`、`git diff --check`；执行结果需以终端实际输出为准
+- 实际掌握的概念：需求边界、证据优先、只读工具、运行 Harness 与评测 Harness 的分工、离线回放边界、数据契约
+- 一个设计取舍：先做模块化单体 + 独立 Worker，不为 15 天训练提前拆微服务
+- 一个未解决风险：Agent Runtime、真实模型、工具网关、RAG、50+ 回放执行器和可观测性仍待后续实现
+- Mock/离线/本地/部署/线上边界：当前只有设计、Mock 数据和本地静态/脚本验收；没有真实模型调用、线上流量或生产 SLO 证据
+- 明天开始前必须补齐：开始 Day 2 FastAPI 分层、配置、统一错误、request_id、readiness、测试和 CI
 
 ---
 
