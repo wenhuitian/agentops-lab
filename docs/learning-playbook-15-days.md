@@ -184,6 +184,18 @@ A：把依赖定义为可替换函数，在测试中使用 dependency override �
 
 A：会导致协议、业务、数据访问和错误处理耦合，后续 SSE、Worker、CLI 或回放测试无法复用。
 
+### Day 2 实际记录
+
+- 日期：2026-12-21
+- 实际用时：本轮未单独计时；完成实现、测试、Smoke Test、文档和验收准备，不虚构工时
+- 今日完成文件/代码：FastAPI 分层、Pydantic Settings、`/health`、`/ready`、`/api/v1/meta`、`X-Request-ID`、统一错误处理、结构化日志、pytest 契约测试、Ruff 和 GitLab CI lint/test 配置
+- 验收命令和真实输出：Ruff `All checks passed!`；pytest `5 passed, 1 warning in 0.17s`；Day 1 验收 `Day 1 acceptance result: PASS`；`git diff --check` 通过；本地 Uvicorn Smoke Test 验证 3 个成功端点和统一 404
+- 实际掌握的概念：分层边界、liveness/readiness、配置与密钥注入、request_id、错误脱敏、契约测试和最小 CI 门禁
+- 一个设计取舍：模型 Provider 在 `/ready` 中标记 `skipped`，因为 Day 2 尚未接入真实模型；可观测地承认未实现，比返回伪造 `ok` 更可靠
+- 一个失败或阻塞：系统 Python 是 3.9.6，不满足项目 `>=3.12`；使用临时 Python 3.12.15 环境完成验证。测试出现 Starlette/httpx 弃用警告，暂不影响验收
+- Mock/离线/本地/部署/线上边界：只有 Mock 数据、本地 API 和本地 HTTP 验证；没有真实模型、LangGraph、数据库、Redis、Qdrant、生产部署、真实流量或生产 SLO 证据
+- 明天开始前需要补齐：Python 3.12 复现环境，以及 PostgreSQL 数据模型、迁移、认证、授权和越权测试的设计
+
 ---
 
 ## Day 3：PostgreSQL、迁移、鉴权和授权

@@ -1,17 +1,43 @@
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-app = FastAPI(title="AgentOps Lab", version="0.1.0")
+from backend.app.api.routes import router
+from backend.app.config import Settings, get_settings
+from backend.app.errors import (
+    AppError,
+    app_error_handler,
+    http_error_handler,
+    unexpected_error_handler,
+    validation_error_handler,
+)
+from backend.app.logging_config import configure_logging
+from backend.app.middleware import RequestIdMiddleware
+from backend.app.repositories.system import SystemRepository
+from backend.app.services.system import SystemService
 
 
-@app.get("/health", tags=["system"])
-def health() -> dict[str, str]:
-    return {"status": "ok", "service": "agentops-api"}
+def create_app(settings: Settings | None = None) -> FastAPI:
+    resolved_settings = settings or get_settings()
+    configure_logging(resolved_settings.log_level)
+
+    app = FastAPI(
+        title="AgentOps Lab",
+        version=resolved_settings.app_version,
+        description="工程化 AgentOps 诊断服务的 API 骨架",
+    )
+    app.state.settings = resolved_settings
+    app.state.system_service = SystemService(
+        settings=resolved_settings,
+        repository=SystemRepository(),
+    )
+    app.add_middleware(RequestIdMiddleware)
+    app.add_exception_handler(AppError, app_error_handler)
+    app.add_exception_handler(StarletteHTTPException, http_error_handler)
+    app.add_exception_handler(RequestValidationError, validation_error_handler)
+    app.add_exception_handler(Exception, unexpected_error_handler)
+    app.include_router(router)
+    return app
 
 
-@app.get("/api/v1/meta", tags=["system"])
-def meta() -> dict[str, str]:
-    return {
-        "project": "AgentOps Lab",
-        "stage": "day-1-scaffold",
-        "data_boundary": "mock-data-only",
-    }
+app = create_app()

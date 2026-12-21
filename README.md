@@ -15,21 +15,21 @@ AgentOps Lab 面向大模型评测运行场景：以评测团队作为模拟客�
 
 ## 当前阶段
 
-- [x] Day 1：FDE 需求澄清、工程边界、架构和验收设计
-- [ ] Day 2：FastAPI 工程基础
-- [ ] Day 3：LLM、结构化输出和 SSE
-- [ ] Day 4：LangGraph 状态图
-- [ ] Day 5：Function Calling 工具层
-- [ ] Day 6：基础 RAG
-- [ ] Day 7：高级 RAG 和上下文工程
-- [ ] Day 8：前端流式展示
-- [ ] Day 9：评测 Harness
-- [ ] Day 10：Prompt/RAG A/B 实验
-- [ ] Day 11：稳定性与异步任务
-- [ ] Day 12：安全控制
-- [ ] Day 13：可观测性与告警
-- [ ] Day 14：容器化、CI/CD、K8s 和微调认知
-- [ ] Day 15：全链路验收和个人网站展示
+- [x] Day 1：FDE 需求澄清、边界、架构和验收设计
+- [x] Day 2：FastAPI 工程骨架与基础 CI
+- [ ] Day 3：数据持久化、鉴权和资源授权
+- [ ] Day 4：模型适配、Prompt、结构化输出与 SSE
+- [ ] Day 5：LangGraph 状态图、检查点和恢复
+- [ ] Day 6：Function Calling、工具网关和 Mock/HTTP Provider
+- [ ] Day 7：RAG 基础与证据对象
+- [ ] Day 8：高级 RAG、上下文工程和诊断工作台 MVP
+- [ ] Day 9：运行 Harness 与 50+ 回放评测基线
+- [ ] Day 10：假说—实验—验证与 Prompt/RAG 对照
+- [ ] Day 11：队列、幂等、超时、重试、熔断与降级
+- [ ] Day 12：安全、隐私、审计和内容校验
+- [ ] Day 13：可观测性、Trace、指标和告警演练
+- [ ] Day 14：容器化、CI/CD、K8s 和部署排障
+- [ ] Day 15：独立验收、交付演示、网站发布和复盘
 
 ## 项目边界
 
@@ -68,7 +68,7 @@ agentops-lab/
 
 ## 本地运行
 
-Day 1 只完成项目设计和数据骨架。后续依赖安装和服务启动命令会随着每天的实现更新。
+Day 2 已完成 FastAPI 工程骨架、配置、readiness、统一错误、request_id、基础测试和 lint/test CI。模型、数据库、Redis、Qdrant 和 Agent 仍按后续 Day 逐步接入。
 
 ```bash
 cd ~/agentops-lab

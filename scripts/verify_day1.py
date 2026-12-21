@@ -12,7 +12,6 @@ import re
 import sys
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED_FILES = [
@@ -131,7 +130,7 @@ def main() -> int:
         if not isinstance(rows, list) or not rows:
             fail(f"{name} must be a non-empty list")
     run_error_types = {row.get("error_type") for row in runs}
-    for required in {"model_timeout", "gateway_unavailable", "evaluator_failed", "insufficient_evidence"}:
+    for required in ("model_timeout", "gateway_unavailable", "evaluator_failed", "insufficient_evidence"):
         if required not in run_error_types:
             fail(f"mock_runs missing error type: {required}")
     ok("mock runs/trials/logs/docs are non-empty and cover the four diagnostic states")
@@ -156,8 +155,9 @@ def main() -> int:
                 fail(f"Python syntax error in {source.relative_to(ROOT)}: {exc}")
     ok("Python sources compile without writing bytecode into the repository")
 
+    ignored_dirs = {".git", ".venv", ".venv312", ".ruff_cache", ".pytest_cache", "site-packages"}
     for path in ROOT.rglob("*"):
-        if not path.is_file() or ".git" in path.parts or path.suffix in {".pyc", ".png", ".jpg"}:
+        if not path.is_file() or ignored_dirs.intersection(path.parts) or path.suffix in {".pyc", ".png", ".jpg"}:
             continue
         try:
             content = path.read_text(errors="ignore")
