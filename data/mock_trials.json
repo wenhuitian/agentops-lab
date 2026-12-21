@@ -22,5 +22,21 @@
     "status": "success",
     "score": 0.9,
     "error_type": null
+  },
+  {
+    "trial_id": "trial_004",
+    "run_id": "run_004",
+    "task_id": "task_003",
+    "status": "failed",
+    "score": null,
+    "error_type": "gateway_unavailable"
+  },
+  {
+    "trial_id": "trial_005",
+    "run_id": "run_005",
+    "task_id": "task_004",
+    "status": "failed",
+    "score": null,
+    "error_type": "evaluator_failed"
   }
 ]

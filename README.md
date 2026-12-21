@@ -1,12 +1,12 @@
 # AgentOps Lab：评测运行异常诊断 Agent
 
-> 一个从理论、实践到落地的 15 天 LLM Agent 全链路实战项目。
+> 一个面向 FDE 能力的 15 天工程化 LLM Agent 交付项目：从需求澄清、原型、评测到部署验收。
 
 ## 项目简介
 
-AgentOps Lab 面向大模型评测运行场景：用户输入一个 Run、Trial、请求日志或结果异常问题，Agent 自动完成意图识别、知识检索、多步规划、只读工具调用、证据整理、诊断生成、安全校验和前端流式展示。
+AgentOps Lab 面向大模型评测运行场景：以评测团队作为模拟客户，优先诊断模型请求超时、网关不可用、评测器失败三类故障。Agent 自动完成意图识别、知识检索、多步规划、只读工具调用、证据整理、诊断生成、安全校验和前端流式展示。
 
-这个项目不是只做一个聊天 Demo，而是刻意覆盖生产型智能体的完整工作流：
+这个项目不是只做一个聊天 Demo，而是刻意覆盖工程化 FDE 的完整交付工作流：
 
 ```text
 需求定义 → Agent 编排 → RAG → 工具调用 → 评测 Harness → A/B 实验
@@ -15,7 +15,7 @@ AgentOps Lab 面向大模型评测运行场景：用户输入一个 Run、Trial�
 
 ## 当前阶段
 
-- [x] Day 1：业务范围、架构、指标和项目骨架
+- [x] Day 1：FDE 需求澄清、工程边界、架构和验收设计
 - [ ] Day 2：FastAPI 工程基础
 - [ ] Day 3：LLM、结构化输出和 SSE
 - [ ] Day 4：LangGraph 状态图
@@ -77,3 +77,9 @@ uvicorn backend.app.main:app --reload
 ## 安全说明
 
 模型 API Key、GitHub Token、数据库密码等敏感信息不得写入仓库。使用 `.env` 或本地 Keychain，并只提交 `.env.example`。
+
+## 工程化边界
+
+第一版采用模块化单体 FastAPI + 独立 Worker，规划 PostgreSQL、Redis、Qdrant 和 LangGraph。运行 Harness 与评测 Harness 分开建设：前者保障单次执行的状态、权限、预算、取消、重试和降级，后者负责 50+ 条离线回放、评分、失败归因和回归门禁。
+
+当前项目没有真实生产流量。所有 Mock、离线回放、本地验证、部署验证和线上事实会在文档与网站中明确区分。

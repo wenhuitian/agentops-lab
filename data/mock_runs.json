@@ -28,5 +28,25 @@
     "duration_ms": 4300,
     "error_type": "rate_limited",
     "error_message": "upstream returned 429"
+  },
+  {
+    "run_id": "run_004",
+    "model": "demo-model-v1",
+    "dataset": "customer-support-v2",
+    "status": "failed",
+    "created_at": "2026-12-21T11:00:00Z",
+    "duration_ms": 1200,
+    "error_type": "gateway_unavailable",
+    "error_message": "model gateway returned 503: no available channel"
+  },
+  {
+    "run_id": "run_005",
+    "model": "demo-model-v1",
+    "dataset": "customer-support-v2",
+    "status": "failed",
+    "created_at": "2026-12-21T12:00:00Z",
+    "duration_ms": 6400,
+    "error_type": "evaluator_failed",
+    "error_message": "evaluator crashed while aggregating trial results"
   }
 ]
