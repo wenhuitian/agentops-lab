@@ -2,6 +2,8 @@
 
 > 目标：今天不追求“把 Agent 写出来”，而是完成一个能被独立开发、测试、交付和验收的工程定义。Day 1 的产物决定后面 14 天是否会变成堆功能。
 
+> 学习问答统一记录在 [`docs/learning-playbook-15-days.md`](learning-playbook-15-days.md)，实际完成度审计见 [`docs/day-01-status.md`](day-01-status.md)。
+
 ## 一、今天要掌握的理论
 
 ### 1. FDE 不只是开发接口

@@ -48,5 +48,15 @@
     "duration_ms": 6400,
     "error_type": "evaluator_failed",
     "error_message": "evaluator crashed while aggregating trial results"
+  },
+  {
+    "run_id": "run_006",
+    "model": "demo-model-v1",
+    "dataset": "customer-support-v2",
+    "status": "failed",
+    "created_at": "2026-12-21T13:00:00Z",
+    "duration_ms": 3000,
+    "error_type": "insufficient_evidence",
+    "error_message": "telemetry is incomplete; root cause cannot be confirmed"
   }
 ]
