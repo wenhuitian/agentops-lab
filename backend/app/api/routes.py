@@ -1,6 +1,13 @@
-from fastapi import APIRouter, Request, Response
+from typing import Annotated
 
+from fastapi import APIRouter, Depends, Request, Response
+from sqlalchemy.orm import Session
+
+from backend.app.auth import Principal, get_current_principal
+from backend.app.db.session import get_db_session
+from backend.app.schemas.project import ProjectResponse, RunResponse
 from backend.app.schemas.system import HealthResponse, MetaResponse, ReadinessResponse
+from backend.app.services.project import ProjectService
 from backend.app.services.system import SystemService
 
 router = APIRouter()
@@ -33,3 +40,37 @@ def ready(request: Request, response: Response) -> ReadinessResponse:
 @router.get("/api/v1/meta", response_model=MetaResponse, tags=["system"])
 def meta(request: Request) -> MetaResponse:
     return MetaResponse(**get_system_service(request).meta())
+
+
+project_service = ProjectService()
+
+
+@router.get("/api/v1/projects", response_model=list[ProjectResponse], tags=["projects"])
+def list_projects(
+    request: Request,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[ProjectResponse]:
+    del request
+    return [ProjectResponse(**item) for item in project_service.list_projects(session, principal)]
+
+
+@router.get("/api/v1/projects/{project_id}", response_model=ProjectResponse, tags=["projects"])
+def get_project(
+    project_id: int,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> ProjectResponse:
+    return ProjectResponse(**project_service.get_project(session, project_id, principal))
+
+
+@router.get("/api/v1/projects/{project_id}/runs", response_model=list[RunResponse], tags=["projects"])
+def list_project_runs(
+    project_id: int,
+    principal: Annotated[Principal, Depends(get_current_principal)],
+    session: Annotated[Session, Depends(get_db_session)],
+) -> list[RunResponse]:
+    return [
+        RunResponse(**item)
+        for item in project_service.list_runs(session, project_id, principal)
+    ]

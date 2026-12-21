@@ -7,3 +7,6 @@ __pycache__/
 *.pyc
 reports/generated/
 agentops_lab.egg-info/
+data/*.db
+*.sqlite
+*.sqlite3

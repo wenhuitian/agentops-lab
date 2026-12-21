@@ -1,5 +1,8 @@
 from pathlib import Path
 
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
 
 class SystemRepository:
     """Read-only infrastructure checks; no business data access on Day 2."""
@@ -14,3 +17,12 @@ class SystemRepository:
             self.project_root / "data" / "mock_logs.json",
         )
         return all(path.is_file() for path in required)
+
+
+    def database_available(self, session_factory) -> bool:  # type: ignore[no-untyped-def]
+        try:
+            with session_factory() as session:
+                session.execute(text("SELECT 1 FROM users LIMIT 1"))
+            return True
+        except SQLAlchemyError:
+            return False

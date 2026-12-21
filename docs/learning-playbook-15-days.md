@@ -198,37 +198,52 @@ A：会导致协议、业务、数据访问和错误处理耦合，后续 SSE、
 
 ---
 
-## Day 3：PostgreSQL、迁移、鉴权和授权
+## Day 3：数据持久化、鉴权和资源授权
 
 ### 今天要回答的问题
 
 1. 认证和授权有什么区别？
-2. 为什么授权必须在后端和工具层都做？
-3. 数据库迁移为什么要版本化？
+2. 为什么授权必须在 API 和工具层都做？
+3. 为什么数据库迁移必须版本化？
 
 ### 标准答案
 
-1. 认证回答“你是谁”，授权回答“你能做什么、访问什么资源”。
-2. API 层防止普通请求越权，工具层防止模型通过 Function Calling 绕过 API 直接访问不该访问的数据；两层是纵深防御。
-3. 迁移记录 Schema 演进，保证开发、CI、部署环境可以重复建立同一结构，并能审查和回滚。
+1. 认证回答“你是谁”，授权回答“你能访问什么资源”；Bearer API Key 只解决身份，ProjectMember 才决定项目访问权限。
+2. API 层阻止普通请求越权，工具层阻止模型通过 Function Calling 绕过 API 直接访问不该访问的数据，两层是纵深防御。
+3. Migration 记录 Schema 演进，使开发、CI 和部署可以重复建立结构，并能审查顺序、升级和回滚；不能用手工建表替代。
 
 ### 理论学习
 
-- RBAC、资源级授权、最小权限。
-- 事务、连接池、索引和数据隔离。
-- User/Project/Run/Trial/Evidence/Trace 关系。
+- SQLAlchemy 2.x ORM、事务、连接池和 Repository。
+- Alembic migration 的 revision、upgrade、downgrade。
+- API Key 认证、RBAC、资源级授权、最小权限和租户隔离。
+- SQLite 本地适配与 PostgreSQL 生产契约的边界。
 
 ### 面试准备：问题与答案
 
-**Q：前端隐藏一个按钮能解决授权吗？**
+**Q：认证和授权的区别是什么？**
 
-A：不能。前端隐藏只是体验层，攻击者仍可直接调用 API。授权必须在服务端强制执行，并在工具网关再次校验。
+A：认证确认主体身份，授权确认主体对资源的操作范围。项目中先解析 Bearer API Key 得到 subject，再通过 ProjectMember 查询判断项目访问权限。
 
-**Q：多租户如何避免数据串租？**
+**Q：为什么前端隐藏按钮不能解决授权？**
 
-A：每次查询都带 tenant/project scope，并由服务端从身份上下文计算，不信任客户端传入的 owner_id；关键查询要有自动化越权测试。
+A：前端属于不可信边界，攻击者可以直接构造 HTTP 请求。后端必须在 API 层强制检查，工具网关还要再次检查，不能信任模型或前端传入的 owner_id。
 
----
+**Q：为什么不能应用启动时直接 `create_all()`？**
+
+A：它只能创建当前模型，没有迁移历史、变更审计和可控回滚；生产部署应显式执行 Alembic migration。
+
+### Day 3 实际记录
+
+- 日期：2026-12-21
+- 实际用时：本轮未单独计时；完成 SQLAlchemy 模型、Alembic migration、认证授权 API、测试、HTTP Smoke Test 和文档，不虚构工时
+- 今日完成文件/代码：SQLAlchemy `User/Project/ProjectMember/Run`，Alembic `0001_initial`，Bearer API Key 认证，项目和 Run 只读 API，资源级授权，迁移 readiness，Day 3 测试与本地种子脚本
+- 验收命令和真实输出：Ruff `All checks passed!`；pytest `10 passed, 1 warning`；Alembic `upgrade head`、`downgrade base`、再次 `upgrade head` 成功；HTTP Smoke Test 验证 200/401/200/200 链路
+- 实际掌握的概念：认证和授权边界、ProjectMember RBAC、migration 可重复执行、SQLite/ PostgreSQL 环境边界、未迁移数据库的 readiness 失败
+- 一个设计取舍：先用 API Key + SQLite 完成可验证垂直切片，不虚构 JWT/OIDC 和 PostgreSQL 线上能力
+- 一个失败或阻塞：初次 Ruff 检查发现 Depends 风格和导入问题，已经修复并重新通过
+- Mock/离线/本地/部署/线上边界：本地 SQLite migration、离线授权测试和本机 HTTP 已验证；没有 PostgreSQL 实例、真实用户体系、生产数据库部署或线上流量证据
+- 明天开始前需要补齐：ModelProvider 抽象、Prompt registry、结构化诊断输出和 SSE 事件契约
 
 ## Day 4：模型适配、Prompt、结构化输出和 SSE
 

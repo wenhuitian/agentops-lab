@@ -4,6 +4,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.app.api.routes import router
 from backend.app.config import Settings, get_settings
+from backend.app.db.session import create_engine_from_settings, create_session_factory
 from backend.app.errors import (
     AppError,
     app_error_handler,
@@ -27,9 +28,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         description="工程化 AgentOps 诊断服务的 API 骨架",
     )
     app.state.settings = resolved_settings
+    app.state.engine = create_engine_from_settings(resolved_settings)
+    app.state.session_factory = create_session_factory(app.state.engine)
     app.state.system_service = SystemService(
         settings=resolved_settings,
         repository=SystemRepository(),
+        session_factory=app.state.session_factory,
     )
     app.add_middleware(RequestIdMiddleware)
     app.add_exception_handler(AppError, app_error_handler)

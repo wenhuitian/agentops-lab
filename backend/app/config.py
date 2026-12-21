@@ -16,7 +16,10 @@ class Settings(BaseSettings):
     model_name: str | None = Field(default=None, alias="MODEL_NAME")
     redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
     qdrant_url: str = Field(default="http://localhost:6333", alias="QDRANT_URL")
+    database_url: str = Field(default="sqlite:///./data/agentops.db", alias="DATABASE_URL")
+    auth_api_keys: str = Field(default="", alias="AUTH_API_KEYS")
     readiness_require_external: bool = Field(default=False, alias="READINESS_REQUIRE_EXTERNAL")
+    readiness_require_database: bool = Field(default=False, alias="READINESS_REQUIRE_DATABASE")
 
     model_config = SettingsConfigDict(
         env_file=".env",

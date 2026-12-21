@@ -30,7 +30,7 @@ class MetaResponse(BaseModel):
     service: str
     version: str
     stage: str
-    data_boundary: Literal["mock-data-only"]
+    data_boundary: Literal["local-persistence-only"]
     capabilities: list[str] = Field(default_factory=list)
 
 
