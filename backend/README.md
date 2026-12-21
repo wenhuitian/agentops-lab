@@ -31,3 +31,14 @@ Day 4 model/SSE additions:
 - `POST /api/v1/projects/{project_id}/diagnosis/stream`：SSE 诊断事件流。
 
 Day 4 默认使用 MockProvider。OpenAI-compatible HTTP adapter 仅完成接口契约，未声称真实模型或线上服务已验证。
+
+
+Day 5 agent runtime additions:
+
+- `backend/app/agent/state.py`：可 checkpoint 的诊断 AgentState；
+- `backend/app/agent/graph.py`：LangGraph StateGraph、条件边和安全终止；
+- `backend/app/agent/budget.py`：max steps、Token/time budget 和 loop detection；
+- `backend/app/agent/checkpoint.py`：本地 `MemorySaver` 适配器；
+- `backend/app/agent/service.py`：thread_id 运行、checkpoint 读取和资源范围校验。
+
+Day 5 使用 `langgraph==0.6.11`。MemorySaver 只证明本地进程内恢复契约，不等于生产持久化；生产 checkpoint、真实模型、生产并发和 SLO 尚未验证。

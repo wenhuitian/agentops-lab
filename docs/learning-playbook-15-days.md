@@ -291,33 +291,72 @@ A：用 MockProvider 验证契约和状态图；保留 HTTPProvider 接口，并
 
 ### 今天要回答的问题
 
-1. 为什么 Agent 要用状态图，而不是一个大 Prompt？
+1. 为什么 Agent 要使用状态图，而不是一个大 Prompt？
 2. checkpoint 解决什么问题？
-3. 如何限制 Agent 失控？
+3. 恢复和重试有什么区别？
+4. 如何限制 Agent 失控？
+5. MemorySaver 能不能直接用于生产？
 
 ### 标准答案
 
-1. 状态图显式表达节点、条件边、工具调用和终止条件，能单测、观测和恢复；大 Prompt 的隐式决策难以定位。
-2. checkpoint 保存状态，使任务可恢复、可审计，并支持从某一步继续，而不是进程重启后完全丢失上下文。
-3. 限制最大步骤、Token、时间、工具 allowlist、循环次数和并发；每一步都写 Trace，异常走明确终止边。
+1. 状态图显式表达节点、条件边、终止条件和状态字段，每一步可单测、Trace 和恢复；大 Prompt 的隐式决策难以定位和限流。
+2. checkpoint 保存可序列化状态和下一步位置，使任务可以审计、中断和恢复；它不自动解决幂等。
+3. 重试是重新执行失败操作，恢复是从已保存状态继续；两者都要配合幂等、超时和预算。
+4. 限制最大步骤、Token、时间和节点重复次数；超限进入 `degraded` 安全终态，不再调用模型。
+5. 不能直接用于生产。`MemorySaver` 只适合本地进程内验证；生产需要持久、共享、可备份的 PostgreSQL/Redis 适配，并验证并发和恢复演练。
 
 ### 理论学习
 
-- AgentState、节点、条件边。
-- 并发/串行工具调用。
-- 中断、恢复、幂等和执行预算。
+- LangGraph `StateGraph`、`START/END`、条件边和 `invoke/stream`。
+- AgentState 的可序列化边界；为什么 DB Session 和 Provider 对象不放入 checkpoint。
+- checkpoint、interrupt/resume、thread_id、幂等和副作用边界。
+- max steps、Token budget、deadline、loop detection 和安全终止。
+
+### 技术选型与设计思路
+
+- 使用实际安装的 `langgraph==0.6.11`，不把自制状态机称为 LangGraph；
+- `authorize -> plan -> diagnose -> validate -> finalize` 是主路径；
+- 预算或循环异常走 `degrade -> finalize`，业务错误走 `fail -> finalize`；
+- API 默认保持 Day 4 SSE 兼容，`include_trace=true` 才增加 `state` 事件；
+- `thread_id` 必须绑定 `project_id/run_id`，恢复前拒绝跨资源复用。
+
+### 动手实践与交付物
+
+- `backend/app/agent/state.py`：诊断状态；
+- `backend/app/agent/budget.py`：预算和循环检查；
+- `backend/app/agent/checkpoint.py`：MemorySaver 适配；
+- `backend/app/agent/graph.py`：StateGraph 和安全终止；
+- `backend/app/agent/service.py`：运行和线程范围校验；
+- `backend/tests/test_day5_graph.py`：24 条测试中的 10 条 Day 5 专项测试；
+- `docs/day-05.md`：完整学习、实践、验收和面试记录。
 
 ### 面试准备：问题与答案
 
-**Q：Agent 循环为什么危险？**
-
-A：会无限消耗 Token、时间和工具资源，甚至放大外部故障。必须有 step/time/token budget 和循环检测。
-
 **Q：恢复和重试有什么区别？**
 
-A：重试通常重新执行一次失败操作；恢复是从保存的状态继续执行。恢复也必须考虑幂等，避免重复副作用。
+A：重试重新执行失败操作；恢复从保存状态继续。恢复若涉及工具副作用，必须用幂等键、操作记录或事务避免重复执行。
 
----
+**Q：为什么 Token 预算必须在模型调用前检查？**
+
+A：如果只在调用后统计，已经可能产生超预算成本。调用前用估算阻断明显超限，调用后再记录真实 Token 并处理实际超限。
+
+**Q：如何防止通过 thread_id 越权？**
+
+A：入口先做项目/Run 授权；checkpoint 状态保存资源身份；恢复时再次比较 thread_id 对应的 project_id/run_id，发现不一致就拒绝。
+
+### Day 5 实际记录
+
+- 日期：2026-12-21
+- 实际完成：真实 LangGraph `0.6.11` 状态图、TypedDict AgentState、MemorySaver checkpoint、interrupt/resume、max steps、Token/time budget、loop detection、thread scope 校验和 SSE trace 开关
+- 验收命令和真实输出：Ruff `All checks passed!`；pytest `22 passed, 1 warning`；Day 4 默认 SSE 回归仍为 `start -> model.output -> result -> done`
+- 实际掌握的概念：状态图节点/条件边、checkpoint 与恢复、预算前置检查、恢复幂等边界、线程资源隔离
+- 一个设计取舍：默认不增加 state SSE 事件以保持 Day 4 客户端兼容；显式 `include_trace=true` 才输出节点事件
+- 一个失败或阻塞：LangGraph 保留 `checkpoint_id` 通道名，首次编译失败；改为 `checkpoint_ref` 后通过测试。该失败已记录而不是隐藏
+- Mock/离线/本地/部署/线上边界：只验证本地 MockProvider、TestClient、MemorySaver 和离线测试；没有进程重启后的持久恢复、真实模型质量、生产并发或生产 SLO 证据
+- 明天开始前需要补齐：只读工具契约、工具 allowlist、Mock/HTTP 数据 Provider、参数校验和工具调用 Trace
+
+详细记录见 [`docs/day-05.md`](day-05.md)。
+
 
 ## Day 6：Function Calling、工具网关和 Provider
 

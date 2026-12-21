@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from backend.app.agent.service import DiagnosisGraphService
 from backend.app.api.routes import router
 from backend.app.config import Settings, get_settings
 from backend.app.db.session import create_engine_from_settings, create_session_factory
@@ -36,6 +37,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.model_provider = create_model_provider(resolved_settings)
     app.state.prompt_registry = PromptRegistry()
     app.state.diagnosis_service = DiagnosisService(
+        provider=app.state.model_provider,
+        prompt_registry=app.state.prompt_registry,
+    )
+    app.state.diagnosis_graph_service = DiagnosisGraphService(
         provider=app.state.model_provider,
         prompt_registry=app.state.prompt_registry,
     )

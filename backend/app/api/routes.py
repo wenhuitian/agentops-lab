@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 
 from backend.app.auth import Principal, get_current_principal
 from backend.app.db.session import get_db_session
-from backend.app.errors import AppError
 from backend.app.schemas.diagnosis import DiagnosisRequest
 from backend.app.schemas.project import ProjectResponse, RunResponse
 from backend.app.schemas.system import HealthResponse, MetaResponse, ReadinessResponse
@@ -24,6 +23,10 @@ def get_system_service(request: Request) -> SystemService:
 
 def get_diagnosis_service(request: Request):  # type: ignore[no-untyped-def]
     return request.app.state.diagnosis_service
+
+
+def get_diagnosis_graph_service(request: Request):  # type: ignore[no-untyped-def]
+    return request.app.state.diagnosis_graph_service
 
 
 @router.get("/health", response_model=HealthResponse, tags=["system"])
@@ -103,35 +106,64 @@ def stream_diagnosis(
     session: Annotated[Session, Depends(get_db_session)],
 ) -> StreamingResponse:
     service = get_diagnosis_service(request)
+    graph_service = get_diagnosis_graph_service(request)
     service.ensure_run_access(session, project_id, payload.run_id, principal)
     request_id = request.state.request_id
+    thread_id = payload.thread_id or request_id
 
     def events() -> Iterator[str]:
         yield _sse(
             "start",
             {
                 "request_id": request_id,
+                "thread_id": thread_id,
                 "project_id": project_id,
                 "run_id": payload.run_id,
                 "prompt_version": payload.prompt_version,
             },
         )
         try:
-            result, model_response, prompt_version = service.diagnose(
-                session=session,
+            state = graph_service.run(
                 project_id=project_id,
                 run_id=payload.run_id,
-                principal=principal,
                 question=payload.question,
                 prompt_version=payload.prompt_version,
+                principal_subject=principal.subject,
+                thread_id=thread_id,
+                max_steps=payload.max_steps,
+                token_budget=payload.token_budget,
+                timeout_seconds=payload.timeout_seconds,
             )
-            metadata = service.response_metadata(model_response, prompt_version)
-            yield _sse("model.output", {"provider": metadata["provider"], "model": metadata["model"]})
-            yield _sse("result", {"result": result.model_dump(), "model": metadata})
-            yield _sse("done", {"status": "completed"})
-        except AppError as exc:
-            yield _sse("error", {"code": exc.code, "message": exc.message})
-            yield _sse("done", {"status": "failed"})
+            if payload.include_trace:
+                for item in state.get("trace", []):
+                    yield _sse("state", {"thread_id": thread_id, **item})
+            metadata = state.get("model_metadata")
+            if metadata:
+                yield _sse("model.output", metadata)
+            result = state.get("diagnosis")
+            if result:
+                yield _sse("result", {"result": result, "model": metadata, "status": state.get("status")})
+            elif state.get("error_code"):
+                yield _sse(
+                    "error",
+                    {
+                        "code": state["error_code"],
+                        "message": state.get("error_message", "诊断任务未完成"),
+                        "status": state.get("status"),
+                    },
+                )
+            yield _sse(
+                "done",
+                {
+                    "status": state.get("status", "failed"),
+                    "thread_id": thread_id,
+                    "trace_id": state.get("trace_id", thread_id),
+                },
+            )
+        except ValueError as exc:
+            code = str(exc) if str(exc) == "THREAD_SCOPE_MISMATCH" else "GRAPH_EXECUTION_ERROR"
+            yield _sse("error", {"code": code, "message": "线程与项目/Run 不匹配" if code == "THREAD_SCOPE_MISMATCH" else "状态图执行失败"})
+            yield _sse("done", {"status": "failed", "thread_id": thread_id})
 
     return StreamingResponse(
         events(),

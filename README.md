@@ -19,7 +19,7 @@ AgentOps Lab 面向大模型评测运行场景：以评测团队作为模拟客�
 - [x] Day 2：FastAPI 工程骨架与基础 CI
 - [x] Day 3：数据持久化、鉴权和资源授权
 - [x] Day 4：模型适配、Prompt、结构化输出与 SSE
-- [ ] Day 5：LangGraph 状态图、检查点和恢复
+- [x] Day 5：LangGraph 状态图、检查点和恢复
 - [ ] Day 6：Function Calling、工具网关和 Mock/HTTP Provider
 - [ ] Day 7：RAG 基础与证据对象
 - [ ] Day 8：高级 RAG、上下文工程和诊断工作台 MVP
@@ -68,7 +68,7 @@ agentops-lab/
 
 ## 本地运行
 
-Day 4 已完成 FastAPI 工程骨架、SQLite/Alembic 持久化、Bearer API Key 认证、项目级授权、ModelProvider 契约、Prompt Registry、结构化诊断输出和 SSE。当前使用 MockProvider；真实模型、PostgreSQL 部署、Redis、Qdrant 和 LangGraph 仍按后续 Day 逐步接入。
+Day 5 已完成 FastAPI 工程骨架、SQLite/Alembic 持久化、Bearer API Key 认证、项目级授权、ModelProvider 契约、Prompt Registry、结构化诊断输出、SSE、LangGraph 状态图、MemorySaver checkpoint、执行预算和恢复测试。当前使用 MockProvider 与进程内 MemorySaver；真实模型、PostgreSQL 持久化 checkpoint、Redis、Qdrant 和生产部署仍未验证。
 
 ```bash
 cd ~/agentops-lab
