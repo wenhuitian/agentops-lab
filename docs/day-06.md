@@ -152,6 +152,6 @@ Pytest: 34 passed, 1 warning
 
 ## 边界与下一步
 
-- 已验证：本地 Mock Provider、HTTP JSON 契约、Tool Gateway、LangGraph 工具节点、TestClient API、权限拦截、超时分类和 33 条本地测试；
+- 已验证：本地 Mock Provider、HTTP JSON 契约、Tool Gateway、LangGraph 工具节点、TestClient API、权限拦截、超时分类和 34 条本地测试；
 - 未验证：真实 Benchflow 数据源、真实模型工具选择、生产级共享工具执行器、跨进程 checkpoint、真实线上流量和生产 SLO；
 - Day 7：实现 RAG 基础、版本化知识文档、检索 Evidence、引用和证据不足拒答。
